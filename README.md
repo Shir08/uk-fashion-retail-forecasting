@@ -57,9 +57,8 @@ All sources are public. The raw downloads are in `data/raw/`.
 ```
 .
 ├── src/
-│   └── forecasting_pipeline.py              # Clean end-to-end pipeline (data → models → figures/results)
-├── notebooks/
-│   └── uk_fashion_retail_forecasting.ipynb  # Original exploratory notebook with outputs
+│   ├── forecasting_pipeline.py              # Clean end-to-end pipeline (data → models → figures/results)
+│   └── dissertation.py                      # Original analysis script (exported from Google Colab)
 ├── data/
 │   ├── raw/                                 # ONS, BoE and Google Trends downloads
 │   └── processed/master_dataset.csv
@@ -82,12 +81,14 @@ python src/forecasting_pipeline.py
 
 The script regenerates everything in `data/processed/`, `figures/` and `results/`. It uses the cached Google Trends file. Delete `data/raw/google_trends.csv` to re-download it with `pytrends`.
 
+`src/dissertation.py` is the original step-by-step analysis script, including the data-exploration steps. Run it from the repository root (`python src/dissertation.py`). It downloads Google Trends data live with `pytrends`, and it writes its outputs to the current folder.
+
 ## Methodology notes and limitations
 
 - **Forecast setup differs between models.** SARIMA and VAR produce a 24-month multi-step forecast from the end of 2022. XGBoost uses the *actual* sales from the previous 1–3 months as features, so each of its test predictions is effectively a one-step-ahead forecast. This gives XGBoost an information advantage. A fully like-for-like comparison would use recursive multi-step XGBoost forecasts, or one-step-ahead rolling forecasts for SARIMA and VAR.
 - **Short test window.** With only 24 test observations, the Diebold–Mariano test has low power.
 - **COVID-19 shock.** The 2020 collapse sits in the training data and is not modelled explicitly. Adding an intervention dummy or excluding the period are natural extensions.
-- **Significance result.** The notebook in `notebooks/` contains an earlier run of the Diebold–Mariano test reporting p = 0.0003. That value could not be reproduced from a clean run. The figure above comes from `src/forecasting_pipeline.py`.
+- **Significance result.** An earlier exploratory run of the Diebold–Mariano test reported p = 0.0003. That value could not be reproduced from a clean run. The figure above comes from `src/forecasting_pipeline.py`.
 
 ## Tech stack
 
