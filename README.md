@@ -1,29 +1,32 @@
-# Forecasting UK Fashion Retail Sales with Macroeconomic and Digital Signals
+# Forecasting UK Fashion Retail Sales
 
-MSc dissertation project that asks whether **macroeconomic indicators** and **digital search behaviour (Google Trends)** improve forecasts of UK fashion retail sales compared with a traditional seasonal time-series model.
+By [Shirley Jane](https://shirley-jane-portfolio.vercel.app) · [LinkedIn](https://www.linkedin.com/in/shirley-jane-sam-manohar-nargunam-99878a27b/)
 
-Three models are trained on monthly data from **January 2010 to December 2022** and tested on the **24 months from January 2023 to December 2024**:
+This is my MSc dissertation at the University of Leeds. I wanted to see whether macroeconomic indicators and Google Trends search data help predict UK fashion retail sales better than a standard seasonal time-series model.
+
+I trained three models on monthly data from January 2010 to December 2022 and tested them on the 24 months from January 2023 to December 2024:
 
 | Model | Inputs |
 |---|---|
-| **SARIMA(1,1,1)(1,1,1)₁₂**: baseline | Sales history only |
-| **VAR(2)**: econometric | Sales, CPI inflation, Bank Rate, unemployment |
-| **XGBoost**: machine learning | Macro variables + 5 Google Trends keywords + 3 monthly sales lags |
+| SARIMA(1,1,1)(1,1,1)12 (baseline) | Sales history only |
+| VAR(2) | Sales, CPI inflation, Bank Rate, unemployment |
+| XGBoost | The macro variables, 5 Google Trends keywords and the previous 3 months of sales |
 
 ![Actual vs predicted](figures/actual_vs_predicted.png)
 
-## Results (test set: Jan 2023 – Dec 2024)
+## Results
 
 | Model | RMSE | MAE | MAPE |
 |---|---|---|---|
-| SARIMA (baseline) | 4.42 | 3.46 | 3.49 % |
-| VAR(2) + Macro | 26.36 | 19.56 | 20.34 % |
-| **XGBoost + Digital Signals** | **3.53** | **3.02** | **3.10 %** |
+| SARIMA (baseline) | 4.42 | 3.46 | 3.49% |
+| VAR(2) + macro | 26.36 | 19.56 | 20.34% |
+| XGBoost + digital signals | 3.53 | 3.02 | 3.10% |
 
-- **XGBoost has the lowest error**, with RMSE about **20 % lower** than SARIMA.
-- **VAR(2) performs poorly** over a 24-month horizon. The unrestricted VAR with lag order chosen by AIC (10 lags) was worse still (RMSE 74.5).
-- A **Diebold–Mariano test** (squared-error loss) comparing SARIMA and XGBoost gives DM = 1.32, p = 0.20. On 24 test months, the gain in accuracy is **not statistically significant at the 5 % level**.
-- **SHAP analysis** shows the most influential XGBoost features over the test period are Google search interest in **"online shopping"**, **unemployment**, **"ASOS"** searches and the **Bank Rate**. These rank ahead of the sales lags, which suggests digital and macro signals carry real predictive information.
+XGBoost had the lowest error, with an RMSE about 20% below SARIMA. VAR did badly over a 24-month horizon, and the version with the lag order picked by AIC (10 lags) was worse still (RMSE 74.5).
+
+I also ran a Diebold-Mariano test to compare SARIMA and XGBoost. It gave DM = 1.32 and p = 0.20, so with only 24 test months the improvement is not statistically significant at the 5% level.
+
+SHAP shows that the features XGBoost relied on most were search interest in "online shopping", unemployment, searches for "ASOS" and the Bank Rate. These ranked above the sales lags, so the digital and macro signals do seem to carry useful information.
 
 <p float="left">
   <img src="figures/model_comparison.png" width="49%" />
@@ -32,40 +35,39 @@ Three models are trained on monthly data from **January 2010 to December 2022** 
 
 ### Exploratory analysis
 
-- The sales series is **stationary** over 2010–2024 (ADF p = 0.021, KPSS p ≥ 0.10).
-- The series has a clear 12-month seasonal pattern (STL decomposition) and a sharp **COVID-19 collapse** in spring 2020: the index fell to 32.3, against a mean of about 95.
+The sales series is stationary over 2010 to 2024 (ADF p = 0.021, KPSS p >= 0.10). It has a clear 12-month seasonal pattern, plus a sharp drop in spring 2020 when the index fell to 32.3 against a mean of about 95.
 
 ![Sales](figures/sales_plot.png)
 ![STL decomposition](figures/stl_decomposition.png)
 
 ## Data
 
-All sources are public. The raw downloads are in `data/raw/`.
+All the data is public. The raw downloads are in `data/raw/`.
 
 | File | Variable | Source |
 |---|---|---|
-| `retail_sales.csv` | **EAPX**: Retail sales index, textiles, clothing & footwear stores, volume, seasonally adjusted | ONS Retail Sales Index |
-| `cpi.csv` | **D7G7**: CPI annual rate, all items (headline inflation) | ONS MM23 |
+| `retail_sales.csv` | EAPX: retail sales index, textiles, clothing & footwear stores, volume, seasonally adjusted | ONS Retail Sales Index |
+| `cpi.csv` | D7G7: CPI annual rate, all items (headline inflation) | ONS MM23 |
 | `boe_rate.csv` | Official Bank Rate change dates, converted to the rate in force each month | Bank of England |
-| `unemployment.csv` | **MGSX**: Unemployment rate, 16+, seasonally adjusted | ONS Labour Market Statistics |
+| `unemployment.csv` | MGSX: unemployment rate, 16+, seasonally adjusted | ONS Labour Market Statistics |
 | `google_trends.csv` | UK search interest for *fashion, clothing, online shopping, ASOS, Zara* | Google Trends (via `pytrends`) |
 
-`data/processed/master_dataset.csv` is the merged monthly dataset: 180 months × 9 variables, with no missing values.
+`data/processed/master_dataset.csv` is the merged monthly dataset: 180 months, 9 variables, no missing values.
 
 ## Repository structure
 
 ```
 .
 ├── src/
-│   ├── forecasting_pipeline.py              # Clean end-to-end pipeline (data → models → figures/results)
-│   └── dissertation.py                      # Original analysis script (exported from Google Colab)
+│   ├── forecasting_pipeline.py              # end-to-end pipeline (data, models, figures, results)
+│   └── dissertation.py                      # original analysis script (exported from Colab)
 ├── data/
-│   ├── raw/                                 # ONS, BoE and Google Trends downloads
+│   ├── raw/                                 # ONS, Bank of England and Google Trends downloads
 │   └── processed/master_dataset.csv
-├── figures/                                 # All charts used in the dissertation
+├── figures/                                 # charts used in the dissertation
 ├── results/
-│   ├── model_results.csv                    # RMSE / MAE / MAPE per model
-│   ├── test_forecasts.csv                   # Monthly actual vs forecast, 2023–2024
+│   ├── model_results.csv                    # RMSE, MAE and MAPE per model
+│   ├── test_forecasts.csv                   # monthly actual vs forecast, 2023 to 2024
 │   └── diebold_mariano.csv
 └── requirements.txt
 ```
@@ -79,17 +81,21 @@ pip install -r requirements.txt
 python src/forecasting_pipeline.py
 ```
 
-The script regenerates everything in `data/processed/`, `figures/` and `results/`. It uses the cached Google Trends file. Delete `data/raw/google_trends.csv` to re-download it with `pytrends`.
+The script rebuilds everything in `data/processed/`, `figures/` and `results/` using the saved Google Trends file. Delete `data/raw/google_trends.csv` if you want it to download fresh data with `pytrends`.
 
-`src/dissertation.py` is the original step-by-step analysis script, including the data-exploration steps. Run it from the repository root (`python src/dissertation.py`). It downloads Google Trends data live with `pytrends`, and it writes its outputs to the current folder.
+`src/dissertation.py` is my original step-by-step analysis script, including the exploration steps. Run it from the repository root with `python src/dissertation.py`. It pulls Google Trends data live and writes its outputs to the current folder.
 
-## Methodology notes and limitations
+## Limitations
 
-- **Forecast setup differs between models.** SARIMA and VAR produce a 24-month multi-step forecast from the end of 2022. XGBoost uses the *actual* sales from the previous 1–3 months as features, so each of its test predictions is effectively a one-step-ahead forecast. This gives XGBoost an information advantage. A fully like-for-like comparison would use recursive multi-step XGBoost forecasts, or one-step-ahead rolling forecasts for SARIMA and VAR.
-- **Short test window.** With only 24 test observations, the Diebold–Mariano test has low power.
-- **COVID-19 shock.** The 2020 collapse sits in the training data and is not modelled explicitly. Adding an intervention dummy or excluding the period are natural extensions.
-- **Significance result.** An earlier exploratory run of the Diebold–Mariano test reported p = 0.0003. That value could not be reproduced from a clean run. The figure above comes from `src/forecasting_pipeline.py`.
+- The forecast setups are not identical. SARIMA and VAR forecast all 24 months ahead from the end of 2022, while XGBoost uses the actual sales from the previous 1 to 3 months, so each of its predictions is effectively one step ahead. That gives XGBoost an advantage. A fairer comparison would use recursive multi-step forecasts for XGBoost, or rolling one-step forecasts for SARIMA and VAR.
+- 24 test months is a short window, so the Diebold-Mariano test has low power.
+- The 2020 COVID shock is in the training data and I did not model it explicitly. An intervention dummy, or leaving the period out, would be the natural next step.
+- An earlier exploratory run of the Diebold-Mariano test gave p = 0.0003, but I could not reproduce that in a clean run. The figures above come from `src/forecasting_pipeline.py`.
 
 ## Tech stack
 
-Python · pandas · statsmodels (SARIMAX, VAR, STL, ADF/KPSS) · XGBoost · SHAP · scikit-learn · SciPy · Matplotlib · pytrends
+Python, pandas, statsmodels, XGBoost, SHAP, scikit-learn, SciPy, Matplotlib, pytrends
+
+## License
+
+Released under the [MIT License](LICENSE).
